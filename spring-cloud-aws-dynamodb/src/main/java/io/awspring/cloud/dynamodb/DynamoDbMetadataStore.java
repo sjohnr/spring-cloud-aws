@@ -29,6 +29,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.integration.metadata.ConcurrentMetadataStore;
 import org.springframework.util.Assert;
 import software.amazon.awssdk.core.retry.backoff.FixedDelayBackoffStrategy;
+import software.amazon.awssdk.retries.api.BackoffStrategy;
 import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -182,8 +183,8 @@ public class DynamoDbMetadataStore implements ConcurrentMetadataStore, Initializ
 		return this.dynamoDB.createTable(createTableRequest.build())
 				.thenCompose(result -> this.dynamoDB.waiter().waitUntilTableExists(
 						request -> request.tableName(this.tableName),
-						waiter -> waiter.maxAttempts(this.createTableRetries).backoffStrategy(
-								FixedDelayBackoffStrategy.create(Duration.ofSeconds(this.createTableDelay)))))
+						waiter -> waiter.maxAttempts(this.createTableRetries).backoffStrategyV2(
+								BackoffStrategy.fixedDelay(Duration.ofSeconds(this.createTableDelay)))))
 				.thenRun(() -> {
 				});
 	}

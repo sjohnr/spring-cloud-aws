@@ -24,6 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import com.amazonaws.services.schemaregistry.common.Schema;
+import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -31,6 +32,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.retry.RetryPolicy;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.config.EnableIntegration;
 import org.springframework.integration.handler.advice.RequestHandlerRetryAdvice;
@@ -39,7 +41,6 @@ import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
 import org.springframework.messaging.MessageHandlingException;
 import org.springframework.messaging.support.MessageBuilder;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import software.amazon.kinesis.producer.KinesisProducer;
@@ -123,7 +124,8 @@ public class KplMessageHandlerTests {
 				.withStackTraceContaining("Cannot send record to Kinesis since buffer is at max capacity.");
 
 		verify(this.kinesisProducer, Mockito.never()).addUserRecord(any(UserRecord.class));
-		verify(this.kinesisProducer).getOutstandingRecordsCount();
+		// Verify retry attempts: method is called during backpressure check for each attempt
+		verify(this.kinesisProducer, Mockito.times(4)).getOutstandingRecordsCount();
 	}
 
 	@AfterEach
@@ -143,8 +145,12 @@ public class KplMessageHandlerTests {
 		@Bean
 		public RequestHandlerRetryAdvice retryAdvice() {
 			RequestHandlerRetryAdvice requestHandlerRetryAdvice = new RequestHandlerRetryAdvice();
-			requestHandlerRetryAdvice.setRetryTemplate(RetryTemplate.builder().retryOn(KplBackpressureException.class)
-					.exponentialBackoff(100, 2.0, 1000).maxAttempts(3).build());
+
+			// Configure retry policy with exponential backoff
+			RetryPolicy retryPolicy = RetryPolicy.builder().includes(KplBackpressureException.class).maxAttempts(3)
+					.delay(Duration.ofMillis(100)).multiplier(2.0).maxDelay(Duration.ofMillis(1000)).build();
+			requestHandlerRetryAdvice.setRetryPolicy(retryPolicy);
+
 			return requestHandlerRetryAdvice;
 		}
 

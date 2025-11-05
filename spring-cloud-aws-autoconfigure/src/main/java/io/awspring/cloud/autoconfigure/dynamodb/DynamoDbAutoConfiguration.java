@@ -77,14 +77,10 @@ public class DynamoDbAutoConfiguration {
 
 			PropertyMapper propertyMapper = PropertyMapper.get();
 			software.amazon.dax.Configuration.Builder configuration = software.amazon.dax.Configuration.builder();
-			propertyMapper.from(daxProperties.getIdleTimeoutMillis())
-					.to(configuration::idleTimeoutMillis);
-			propertyMapper.from(daxProperties.getConnectionTtlMillis())
-					.to(configuration::connectionTtlMillis);
-			propertyMapper.from(daxProperties.getConnectTimeoutMillis())
-					.to(configuration::connectTimeoutMillis);
-			propertyMapper.from(daxProperties.getRequestTimeoutMillis())
-					.to(configuration::requestTimeoutMillis);
+			propertyMapper.from(daxProperties.getIdleTimeoutMillis()).to(configuration::idleTimeoutMillis);
+			propertyMapper.from(daxProperties.getConnectionTtlMillis()).to(configuration::connectionTtlMillis);
+			propertyMapper.from(daxProperties.getConnectTimeoutMillis()).to(configuration::connectTimeoutMillis);
+			propertyMapper.from(daxProperties.getRequestTimeoutMillis()).to(configuration::requestTimeoutMillis);
 			propertyMapper.from(daxProperties.getWriteRetries()).to(configuration::writeRetries);
 			propertyMapper.from(daxProperties.getReadRetries()).to(configuration::readRetries);
 			propertyMapper.from(daxProperties.getClusterUpdateIntervalMillis())

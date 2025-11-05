@@ -180,10 +180,10 @@ public class DynamoDbMetadataStore implements ConcurrentMetadataStore, Initializ
 		}
 
 		return this.dynamoDB.createTable(createTableRequest.build())
-				.thenCompose(result -> this.dynamoDB.waiter().waitUntilTableExists(
-						request -> request.tableName(this.tableName),
-						waiter -> waiter.maxAttempts(this.createTableRetries).backoffStrategyV2(
-								BackoffStrategy.fixedDelay(Duration.ofSeconds(this.createTableDelay)))))
+				.thenCompose(result -> this.dynamoDB.waiter()
+						.waitUntilTableExists(request -> request.tableName(this.tableName),
+								waiter -> waiter.maxAttempts(this.createTableRetries).backoffStrategyV2(
+										BackoffStrategy.fixedDelay(Duration.ofSeconds(this.createTableDelay)))))
 				.thenRun(() -> {
 				});
 	}

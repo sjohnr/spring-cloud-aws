@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2023 the original author or authors.
+ * Copyright 2013-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -78,10 +78,10 @@ public class S3CrtAsyncClientAutoConfiguration {
 		if (this.properties.getCrt() != null) {
 			S3CrtClientProperties crt = this.properties.getCrt();
 			PropertyMapper propertyMapper = PropertyMapper.get();
-			propertyMapper.from(crt::getMaxConcurrency).whenNonNull().to(builder::maxConcurrency);
-			propertyMapper.from(crt::getTargetThroughputInGbps).whenNonNull().to(builder::targetThroughputInGbps);
-			propertyMapper.from(crt::getMinimumPartSizeInBytes).whenNonNull().to(builder::minimumPartSizeInBytes);
-			propertyMapper.from(crt::getInitialReadBufferSizeInBytes).whenNonNull()
+			propertyMapper.from(crt::getMaxConcurrency).to(builder::maxConcurrency);
+			propertyMapper.from(crt::getTargetThroughputInGbps).to(builder::targetThroughputInGbps);
+			propertyMapper.from(crt::getMinimumPartSizeInBytes).to(builder::minimumPartSizeInBytes);
+			propertyMapper.from(crt::getInitialReadBufferSizeInBytes)
 					.to(builder::initialReadBufferSizeInBytes);
 		}
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2022 the original author or authors.
+ * Copyright 2013-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -159,10 +159,10 @@ public class CredentialsProviderAutoConfiguration {
 
 			if (stsProperties != null) {
 				builder.asyncCredentialUpdateEnabled(stsProperties.isAsyncCredentialsUpdate());
-				propertyMapper.from(stsProperties::getRoleArn).whenNonNull().to(builder::roleArn);
-				propertyMapper.from(stsProperties::getWebIdentityTokenFile).whenNonNull()
+				propertyMapper.from(stsProperties::getRoleArn).to(builder::roleArn);
+				propertyMapper.from(stsProperties::getWebIdentityTokenFile)
 						.to(b -> builder.webIdentityTokenFile(Paths.get(b)));
-				propertyMapper.from(stsProperties::getRoleSessionName).whenNonNull().to(builder::roleSessionName);
+				propertyMapper.from(stsProperties::getRoleSessionName).to(builder::roleSessionName);
 			}
 			return builder.build();
 		}

@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2022 the original author or authors.
+ * Copyright 2013-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -72,9 +72,9 @@ public class S3TransferManagerAutoConfiguration {
 		if (this.properties.getTransferManager() != null) {
 			S3TransferManagerProperties transferManagerProperties = this.properties.getTransferManager();
 			PropertyMapper propertyMapper = PropertyMapper.get();
-			propertyMapper.from(transferManagerProperties::getMaxDepth).whenNonNull()
+			propertyMapper.from(transferManagerProperties::getMaxDepth)
 					.to(builder::uploadDirectoryMaxDepth);
-			propertyMapper.from(transferManagerProperties::getFollowSymbolicLinks).whenNonNull()
+			propertyMapper.from(transferManagerProperties::getFollowSymbolicLinks)
 					.to(builder::uploadDirectoryFollowSymbolicLinks);
 		}
 		return builder.s3Client(s3AsyncClient.getIfAvailable()).build();

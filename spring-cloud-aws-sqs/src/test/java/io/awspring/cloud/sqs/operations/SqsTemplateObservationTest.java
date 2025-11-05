@@ -89,15 +89,20 @@ class SqsTemplateObservationTest {
 		// given
 		SqsTemplateObservation.Convention customConvention = mock(SqsTemplateObservation.Convention.class);
 		given(customConvention.supportsContext(any())).willReturn(true);
+		given(customConvention.getName()).willReturn("spring.cloud.aws.sqs.template");
 
 		String lowCardinalityCustomKeyName = "custom.lowCardinality.key";
 		String lowCardinalityCustomValue = "custom-lowCardinality-value";
 		String highCardinalityCustomKeyName = "custom.highCardinality.key";
 		String highCardinalityCustomValue = "custom-highCardinality-value";
-		given(customConvention.getLowCardinalityKeyValues(any()))
-				.willReturn(io.micrometer.common.KeyValues.of(lowCardinalityCustomKeyName, lowCardinalityCustomValue));
-		given(customConvention.getHighCardinalityKeyValues(any())).willReturn(
-				io.micrometer.common.KeyValues.of(highCardinalityCustomKeyName, highCardinalityCustomValue));
+
+		// Mock must return standard keys + custom keys to match real convention behavior
+		// This is required for ObservationValidator in Micrometer 2.x
+		given(customConvention.getLowCardinalityKeyValues(any())).willReturn(KeyValues.of("messaging.system", "sqs",
+				"messaging.operation", "publish", "messaging.destination.name", queueName, "messaging.destination.kind",
+				"queue", lowCardinalityCustomKeyName, lowCardinalityCustomValue));
+		given(customConvention.getHighCardinalityKeyValues(any()))
+				.willReturn(KeyValues.of(highCardinalityCustomKeyName, highCardinalityCustomValue));
 
 		TestObservationRegistry customRegistry = TestObservationRegistry.create();
 
